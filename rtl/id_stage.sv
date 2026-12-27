@@ -10,7 +10,7 @@ module id_stage(
     input logic [4:0] i_wb_addr,    // Writeback Address
     input logic [31:0] i_wb_data,   // Writeback Data
     input logic i_wr_en,    // Writeback Enable
-    input logic [31:0] i_pc_plus_4;
+    input logic [31:0] i_pc_plus_4,
     output logic [31:0] o_pc,   // For EX stage
     output logic [31:0] o_rs1_data, // From Regfile
     output logic [31:0] o_rs2_data, // From Regfile
@@ -24,8 +24,11 @@ module id_stage(
     output logic o_mem_wr, // Data Memory Write
     output logic [1:0] o_result_src, // 00 = ALU, 01=Mem 10=PC+4 11=PC+IMM
     output logic o_jump, // Jump
-    output logic o_branch // Branch
-    output logic [31:0] o_pc_plus_4;
+    output logic o_branch, // Branch
+    output logic [31:0] o_pc_plus_4,
+    output logic [4:0] o_rs1_addr,
+    output logic [4:0] o_rs2_addr,
+    output logic [4:0] o_rd_addr
 );
 
 
@@ -65,5 +68,8 @@ decoder decoder1(
 assign o_pc = i_pc;
 assign o_funct3 = i_instruction[14:12];
 assign o_pc_plus_4 = i_pc_plus_4;
+assign o_rs1_addr = i_instruction[19:15];
+assign o_rs2_addr = i_instruction[24:20];
+assign o_rd_addr = i_instruction[11:7];
 
 endmodule

@@ -18,7 +18,8 @@ module decoder(
     output logic o_mem_wr, // Data Memory Write
     output logic [1:0] o_result_src, // 00 = ALU, 01=Mem 10=PC+4 11=PC+IMM
     output logic o_jump, // Jump
-    output logic o_branch // Branch
+    output logic o_branch, // Branch
+    output logic o_jalr // JALR
 );
 
 always_comb begin 
@@ -30,6 +31,7 @@ always_comb begin
     o_result_src = 2'b00;   // 00 = ALU
     o_jump = 1'b0;          // No Jump
     o_branch = 1'b0;        // No Branch
+    o_jalr = 1'b0;          // No JALR
     o_imm_sel = R_TYPE;     // No Immediate
     o_alu_ctrl = ALU_ADD;   // ALU_ADD
     
@@ -42,6 +44,7 @@ always_comb begin
                         o_result_src = 2'b00;   // From ALU 
                         o_jump = 1'b0;          // No Jump
                         o_branch = 1'b0;        // No Branch
+                        o_jalr = 1'b0;          // No JALR 
                         o_imm_sel = R_TYPE;     // R_TYPE Instruction
                         unique case (i_funct3)
                             3'b000  :   unique case (i_funct7_b5) 
@@ -68,6 +71,7 @@ always_comb begin
                         o_result_src = 2'b00;   // From ALU
                         o_jump = 1'b0;          // No Jump
                         o_branch = 1'b0;        // No Branch
+                        o_jalr = 1'b0;          // No JALR
                         o_imm_sel = I_TYPE;     // I_TYPE Instruction
                         unique case (i_funct3)
                             3'b000  :   o_alu_ctrl = ALU_ADD;
@@ -91,6 +95,7 @@ always_comb begin
                         o_result_src = 2'b00;   // 00 = ALU (bypass from ALU)
                         o_jump = 1'b0;          // No Jump
                         o_branch = 1'b0;        // No Branch
+                        o_jalr = 1'b0;          // No JALR
                         o_imm_sel = U_TYPE;     // U_TYPE Immediate
                         o_alu_ctrl = ALU_PASS;  // ALU_PASS
                     end
@@ -102,6 +107,7 @@ always_comb begin
                         o_result_src = 2'b11;       // 11 = PC+IMM From Branch adder
                         o_jump = 1'b0;              // No Jump
                         o_branch = 1'b0;            // No Branch
+                        o_jalr = 1'b0;              // No JALR
                         o_imm_sel = U_TYPE;         // U_TYPE Immediate
                         // o_alu_ctrl = ALU_ADD;    // No Use of ALU here
                     end
@@ -113,6 +119,7 @@ always_comb begin
                         o_result_src = 2'b10;       // 10 = PC+4 from PC adder
                         o_jump = 1'b1;              // Jump
                         o_branch = 1'b0;            // No Branch
+                        o_jalr = 1'b0;              // No JALR
                         o_imm_sel = J_TYPE;         // J_TYPE Immediate
                         // o_alu_ctrl = ALU_ADD;    // No Use of ALU here
                     end
@@ -124,6 +131,7 @@ always_comb begin
                         o_result_src = 2'b10;       // 10 = PC+4 from PC Adder
                         o_jump = 1'b1;              // Jump
                         o_branch = 1'b0;            // No Branch
+                        o_jalr = 1'b1;              // No JALR
                         o_imm_sel = I_TYPE;         // I_TYPE Immediate
                         o_alu_ctrl = ALU_ADD;       // rs1+imm
                     end
@@ -135,6 +143,7 @@ always_comb begin
                         // o_result_src = 2'b00;    // No Writeback 
                         o_jump = 1'b0;              // No Jump
                         o_branch = 1'b1;            // Branch
+                        o_jalr = 1'b0;              // No JALR
                         o_imm_sel = B_TYPE;         // Immediate    
                         unique case (i_funct3)
                             3'b000  :   o_alu_ctrl = ALU_SUB;  // BEQ
@@ -153,6 +162,7 @@ always_comb begin
                         o_result_src = 2'b01;   // Write-Back from memory
                         o_jump = 1'b0;          // No Jump
                         o_branch = 1'b0;        // No Branch
+                        o_jalr = 1'b0;          // No JALR
                         o_imm_sel = I_TYPE;     // Immediate type   
                         o_alu_ctrl = ALU_ADD;   // Effective address = rs1 + immediate
                         // Pass funct3 down the pipeline to handle LB, LH, LW, LBU, LHU 
@@ -165,6 +175,7 @@ always_comb begin
                         // o_result_src = 2'b00;   // No Write-Back
                         o_jump = 1'b0;          // No Jump
                         o_branch = 1'b0;        // No Branch
+                        o_jalr = 1'b0;          // No JALR
                         o_imm_sel = S_TYPE;     // Store Type Immediate    
                         o_alu_ctrl = ALU_ADD;   // Effective address = rs1 + immediate
                         // Pass funct3 down the pipeline to handle SB, SH, SW
@@ -177,6 +188,7 @@ always_comb begin
                         o_result_src = 2'b00;
                         o_jump       = 1'b0;
                         o_branch     = 1'b0;
+                        o_jalr       = 1'b0;          
                         o_imm_sel    = I_TYPE;
                         o_alu_ctrl   = ALU_ADD;
                     end
@@ -188,6 +200,7 @@ always_comb begin
                         o_result_src = 2'b00;
                         o_jump       = 1'b0;
                         o_branch     = 1'b0;
+                        o_jalr       = 1'b0;         
                         o_imm_sel    = I_TYPE;
                         o_alu_ctrl   = ALU_ADD;
                     end
@@ -198,6 +211,7 @@ always_comb begin
                         o_mem_wr     = 1'b0;
                         o_result_src = 2'b00;
                         o_jump       = 1'b0;
+                        o_jalr       = 1'b0;         
                         o_branch     = 1'b0;
                         o_imm_sel    = R_TYPE;
                         o_alu_ctrl   = ALU_ADD;
