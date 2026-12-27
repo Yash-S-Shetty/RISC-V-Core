@@ -25,6 +25,7 @@ module id_stage(
     output logic [1:0] o_result_src, // 00 = ALU, 01=Mem 10=PC+4 11=PC+IMM
     output logic o_jump, // Jump
     output logic o_branch, // Branch
+    output logic o_jalr, // JALR
     output logic [31:0] o_pc_plus_4,
     output logic [4:0] o_rs1_addr,
     output logic [4:0] o_rs2_addr,
@@ -62,7 +63,8 @@ decoder decoder1(
     .o_mem_wr(o_mem_wr), // Data Memory Write
     .o_result_src(o_result_src), // 00 = ALU, 01=Mem 10=PC+4 11=PC+IMM
     .o_jump(o_jump), // Jump
-    .o_branch(o_branch) // Branch
+    .o_branch(o_branch), // Branch
+    .o_jalr(o_jalr)
 );
 
 assign o_pc = i_pc;
